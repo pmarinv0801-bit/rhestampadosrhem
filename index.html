@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Chatbot RH</title>
+
+<style>
+/* ===============================
+   RESET Y BASE
+================================ */
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(#e6f0ff, #dff5eb);
+}
+
+/* ===============================
+   CONTENEDOR TIPO CELULAR
+================================ */
+.phone {
+  width: 100%;
+  max-width: 380px;
+  height: 100vh;
+  max-height: 720px;
+  background: #ffffff;
+  border-radius: 40px;
+  padding: 14px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+}
+
+.chat-container {
+  height: 100%;
+  border-radius: 30px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===============================
+   HEADER
+================================ */
+.chat-header {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: white;
+  padding: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Avatar */
+.avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid white;
+}
+
+.chat-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.chat-header p {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+/* Estado */
+.status {
+  width: 10px;
+  height: 10px;
+  background: #22c55e;
+  border-radius: 50%;
+}
+
+/* ===============================
+   CUERPO DEL CHAT
+================================ */
+.chat-body {
+  flex: 1;
+  background: #f8fafc;
+  padding: 14px;
+  overflow-y: auto;
+}
+
+/* Mensaje */
+.message {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+/* ===============================
+   BOTONES
+================================ */
+.option {
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  color: white;
+}
+
+/* Colores editables */
+.blue { background: #3b82f6; }
+.green { background: #22c55e; }
+.yellow { background: #fbbf24; }
+
+/* ===============================
+   INPUT
+================================ */
+.chat-input {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.chat-input input {
+  flex: 1;
+  border-radius: 20px;
+  border: 1px solid #d1d5db;
+  padding: 10px 15px;
+  outline: none;
+  font-size: 14px;
+}
+
+.send {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: #22c55e;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+}
+/* ===============================
+   MENSAJES TIPO CHAT REAL
+================================ */
+
+/* Contenedor general de mensaje */
+.chat-row {
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 14px;
+}
+
+/* BOT */
+.chat-row.bot {
+  justify-content: flex-start;
+}
+
+.chat-row.bot .avatar-small {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.chat-row.bot .bubble {
+  background: white;
+  border-radius: 16px 16px 16px 4px;
+  padding: 14px;
+  max-width: 75%;
+  font-size: 14px;
+  box-shadow: 0 3px 8px rgba(0,0,0,.1);
+}
+
+/* USUARIO */
+.chat-row.user {
+  justify-content: flex-end;
+}
+
+.chat-row.user .bubble {
+  background: #22c55e;
+  color: white;
+  border-radius: 16px 16px 4px 16px;
+  padding: 12px 16px;
+  max-width: 70%;
+  font-weight: 500;
+}
+
+/* ===============================
+   ANIMACIÓN DE BOTONES
+================================ */
+
+.option {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: fadeUp 0.4s ease forwards;
+}
+
+@keyframes fadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===============================
+   ANIMACIÓN CLICK BURBUJA
+================================ */
+
+.option {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+}
+
+/* Al presionar */
+.option:active {
+  transform: scale(0.95);
+  box-shadow: 0 3px 6px rgba(0,0,0,0.2) inset;
+}
+.option {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Onda */
+.option::after {
+  content: '';
+  position: absolute;
+  width: 120%;
+  height: 120%;
+  background: rgba(255,255,255,0.35);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.option:active::after {
+  animation: ripple 0.4s ease-out;
+}
+
+@keyframes ripple {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.6;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+.chat-row .bubble {
+  word-wrap: break-word;
+}
+
+.chat-row.bot .bubble {
+  max-width: 78%;
+}
+
+.chat-row.user .bubble {
+  max-width: 65%;
+}
+
+.avatar-small {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.chat-row.bot .bubble img {
+  max-width: 120px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+/* ===============================
+   TARJETAS DE IMÁGENES (COMUNICACIÓN)
+================================ */
+
+.image-gallery {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.image-card {
+  min-width: 180px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.image-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.image-card p {
+  padding: 10px;
+  font-size: 13px;
+  font-weight: bold;
+  text-align: center;
+  background: #f1f5f9;
+}
+.image-gallery {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  overflow-x: auto;
+}
+
+.image-card {
+  min-width: 160px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  overflow: hidden;
+}
+
+.image-card img {
+  width: 100%;
+  height: auto;
+}
+
+.image-card p {
+  font-size: 12px;
+  font-weight: bold;
+  padding: 8px;
+  text-align: center;
+  background: #f1f5f9;
+}
+.image-overlay {
+  position: absolute; /* CLAVE */
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 50;
+  cursor: pointer;
+  border-radius: 40px; /* respeta el celular */
+}
+.image-overlay img {
+  max-width: 95vw;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  border-radius: 18px;
+}
+
+@media (min-width: 768px) {
+  body {
+    align-items: center;
+  }
+
+  .phone {
+    height: 680px;
+  }
+}
+/* ===============================
+   TARJETAS DE VACANTES
+================================ */
+
+.vacante-card {
+  background: white;
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  margin-bottom: 14px;
+  cursor: pointer;
+  transition: transform .2s;
+}
+
+.vacante-card:hover {
+  transform: translateY(-2px);
+}
+
+.vacante-title {
+  font-weight: bold;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.vacante-info {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.btn-contactar {
+  margin-top: 14px;
+  background: #22c55e;
+  color: white;
+  border: none;
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+/* ===============================
+   MODAL VACANTE (FULL SCREEN PHONE)
+================================ */
+
+.vacante-modal {
+  position: fixed;
+  inset: 0;
+  background: #f8fafc;
+  display: none;
+  z-index: 999;
+}
+
+.vacante-modal-content {
+  max-width: 380px;
+  height: 100%;
+  margin: 0 auto;
+  background: #f8fafc;
+  padding: 14px;
+  overflow-y: auto;
+  position: relative;
+}
+
+.modal-close {
+  position: fixed;
+  top: 20px;
+  right: calc(50% - 180px + 14px);
+  background: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  z-index: 1000;
+}
+/* ===============================
+   DETALLE VACANTE (ESTILO FINAL)
+================================ */
+
+/* Imagen grande */
+.vacante-detalle-img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 18px;
+  margin-bottom: 14px;
+}
+
+/* Título */
+.vacante-titulo {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+/* Meta */
+.vacante-meta-detalle {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 14px;
+}
+
+/* Card descriptiva */
+.vacante-info-box {
+  background: #f1f5f9;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Card requisitos */
+.vacante-requisitos {
+  background: #eafff1;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+/* Botón final */
+.btn-contactar {
+  background: #22c55e;
+  color: white;
+  border: none;
+  width: 100%;
+  padding: 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.vacante-detalle-img {
+  height: 220px;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+  <div class="chat-container">
+
+    <div class="chat-header">
+      <div class="header-left">
+        <img src="avatar.png" class="avatar">
+        <div>
+          <h3>Rhem 💬</h3>
+          <p>Asistente de RH - Estampados Magna</p>
+        </div>
+      </div>
+      <div class="status"></div>
+    </div>
+<!-- OVERLAY DENTRO DEL CELULAR -->
+<div class="image-overlay" id="imageOverlay" onclick="closeImage()">
+  <img id="overlayImg">
+</div>
+<div class="chat-body">
+<div id="chat-messages"></div>
+  <!-- ================= PANTALLA MENU ================= -->
+  <div id="menu-screen">
+    <div class="message">
+  <p>
+    Hola, soy <strong>Rhem 💬</strong>, tu asistente de <strong>Recursos Humanos</strong> en
+    <strong>Estampados Magna</strong> 🤖💙
+  </p>
+
+  <p>
+    Estoy aquí para ayudarte con dudas, avisos, eventos y tu desarrollo 😊✨
+  </p>
+
+  <p>
+    <strong>Por el momento me encuentro en mantenimiento 🛠️</strong>, por lo que algunas funciones aún no están disponibles.
+    <br>
+    Sin embargo, ya puedes comenzar a interactuar conmigo usando los botones de las áreas disponibles 👇
+  </p>
+
+  <p><strong>Selecciona uno de los botones para continuar:</strong></p>
+
+
+    </div>
+
+    <button class="option blue" id="btn-rh">
+      🏢 Recursos Humanos
+    </button>   
+<button class="option green" id="btn-comunicacion">
+  📢 Comunicación
+</button>
+<button class="option yellow" id="btn-desarrollo">
+  📚 Desarrollo y Capacitación
+</button>
+<button class="option green" id="btn-reclutamiento">
+  🚀 Reclutamiento
+</button>
+<button class="option blue" id="btn-medico">
+  🏥 Servicio Médico
+</button>
+
+<button class="option yellow" id="btn-transporte">
+  🚌 Transporte
+</button>
+<button class="option blue" id="btn-contacto">
+  📞 Contacto
+</button>
+  </div>
+
+  <!-- ================= PANTALLA RH ================= -->
+  <div id="rh-screen" style="display:none;">
+
+  <button class="option blue rh-option"
+data-question="¿Qué es RH?"
+data-answer="
+El área de Recursos Humanos de Estampados Magna es el corazón de nuestra empresa.<br><br>
+👥 <b>Gestión de talento</b> - Reclutamiento, selección y contratación<br>
+📋 <b>Administración</b> - Nómina, prestaciones y cumplimiento laboral<br>
+💚 <b>Bienestar</b> - Programas de salud y clima organizacional<br>
+📈 <b>Desarrollo</b> - Capacitación y crecimiento profesional<br><br>
+¡Estamos contigo en cada paso!
+">
+👥 ¿Qué es RH?
+</button>
+
+<button class="option green rh-option"
+data-question="¿Qué hace RH?"
+data-answer="
+✅ Reclutamiento y Selección<br>
+📝 Inducción de personal<br>
+💰 Nómina y prestaciones<br>
+🏥 Seguridad e Higiene<br>
+📊 Evaluación de desempeño<br>
+🎓 Capacitación continua
+">
+🛠️ ¿Qué hace RH?
+</button>
+
+<button class="option yellow rh-option"
+data-question="¿En qué puede ayudarme?"
+data-answer="
+💬 Dudas sobre políticas<br>
+📅 Información de eventos<br>
+💼 Vacantes disponibles<br>
+🎁 Beneficios<br>
+📞 Contacto con RH<br>
+⚠️ Seguridad laboral
+">
+🤝 ¿En qué puede ayudarme?
+</button>
+    <button class="option blue" id="back-menu">
+      ⬅ Volver al menú
+    </button>
+
+</div>
+<!-- Contenedor de tarjetas RH -->
+<div id="rh-cards"></div>
+<!-- ================= PANTALLA COMUNICACIÓN ================= -->
+<div id="com-screen" style="display:none;">
+  
+  <button class="option blue com-option"
+    data-question="Avisos importantes"
+    data-answer="
+📌 <b>Avisos Importantes</b><br><br>
+• Cambios de horario<br>
+• Indicaciones de seguridad<br>
+• Información interna relevante<br><br>
+Consulta este apartado constantemente para no perderte nada.
+">
+    🚨 Avisos importantes
+  </button>
+
+  <button class="option green com-option"
+    data-question="Comunicados"
+    data-answer="
+📄 <b>Comunicados</b><br><br>
+• Mensajes oficiales<br>
+• Anuncios de la empresa<br>
+• Información administrativa<br><br>
+Toda comunicación formal se publica aquí.
+">
+    📝 Comunicados
+  </button>
+
+  <button class="option yellow com-option"
+    data-question="Eventos del mes"
+    data-answer="
+📅 <b>Eventos del Mes</b><br><br>
+🎉 Cumpleaños<br>
+🎓 Capacitaciones<br>
+🏆 Actividades especiales<br><br>
+¡Participa y mantente informado!
+">
+    🎉 Eventos del mes
+  </button>
+
+  <button class="option blue" id="back-menu-com">
+    ⬅ Volver al menú
+  </button>
+</div>
+</div> <!-- CIERRE DE com-screen -->
+
+<!-- ================= PANTALLA IMAGEN DETALLE ================= -->
+<div id="image-view-screen" style="display:none; padding:14px;">
+
+  <button class="option blue" id="back-image">
+    ⬅ Regresar
+  </button>
+
+  <div class="message" style="text-align:center;">
+    <img id="image-view" src="" style="max-width:100%; border-radius:16px;">
+    <p id="image-caption" style="margin-top:10px; font-weight:bold;"></p>
+  </div>
+
+</div>
+<!-- ================= PANTALLA DESARROLLO Y CAPACITACIÓN ================= -->
+<div id="desarrollo-screen" style="display:none;">
+
+  <button class="option blue des-option"
+    data-question="Equipos 4Dx"
+    data-answer="
+🚀 <b>Equipos 4Dx</b><br><br>
+Aquí puedes conocer a los Equipos 4Dx 🙌.<br><br>
+Descubre cómo están conformados, cuál es su objetivo 🎯 y
+cómo puedes ganar un bono semanal de hasta <b>$500</b> 💼✨.
+">
+    🚀 Equipos 4Dx
+  </button>
+
+  <button class="option green des-option"
+    data-question="Cursos disponibles"
+    data-answer="
+📚 <b>Cursos disponibles</b><br><br>
+¡Sigue aprendiendo! 📘✨<br><br>
+Explora los cursos disponibles para fortalecer tus habilidades 💡,
+adquirir nuevos conocimientos 🎓 y crecer profesionalmente dentro de la organización 🚀.
+">
+    📚 Cursos disponibles
+  </button>
+
+  <button class="option yellow des-option"
+    data-question="Solicitud de capacitación"
+    data-answer="
+📝 <b>Solicitud de capacitación</b><br><br>
+¿Necesitas capacitación? 😊<br><br>
+Desde aquí puedes enviar tu solicitud 🛠️🎓.<br>
+Cuéntanos qué tema te interesa y te apoyamos en tu desarrollo profesional 💪✨.
+">
+    📝 Solicitud de capacitación
+  </button>
+
+  <button class="option blue" id="back-menu-desarrollo">
+    ⬅ Volver al menú
+  </button>
+</div> <!-- cierre de desarrollo-screen -->
+
+<!-- ================= PANTALLA RECLUTAMIENTO ================= -->
+<div id="reclutamiento-screen" style="display:none;">
+
+  <button class="option blue" id="back-menu-reclutamiento">
+    ⬅ Volver al menú
+  </button>
+
+</div>
+
+<!-- ================= MODAL DETALLE VACANTE ================= -->
+<div id="vacante-modal" class="vacante-modal">
+  <div class="vacante-modal-content">
+
+    <button class="modal-close" onclick="cerrarVacante()">✕</button>
+
+    <div id="vacante-content"></div>
+
+  </div>
+</div>
+
+</div>
+<script>
+  const menuScreen = document.getElementById('menu-screen');
+  const rhScreen = document.getElementById('rh-screen');
+
+  const btnRh = document.getElementById('btn-rh');
+  const backMenu = document.getElementById('back-menu');
+
+  btnRh.addEventListener('click', () => {
+    menuScreen.style.display = 'none';
+    rhScreen.style.display = 'block';
+  });
+
+  backMenu.addEventListener('click', () => {
+    rhScreen.style.display = 'none';
+    menuScreen.style.display = 'block';
+  });
+  
+
+const chat = document.getElementById("chat-messages");
+
+// Crear mensaje del usuario
+
+function botMessage(text){
+  chat.innerHTML += `
+   <div class="chat-row bot">
+     <img src="avatar.png" class="avatar-small">
+     <div class="bubble">${text}</div>
+   </div>
+  `;
+  scrollBottom();
+}
+function userMessage(text){
+  chat.innerHTML += `
+    <div class="chat-row user">
+      <div class="bubble">${text}</div>
+    </div>
+  `;
+  scrollBottom();
+}
+// Scroll automático
+function scrollBottom(){
+  chat.parentElement.scrollTop = chat.parentElement.scrollHeight;
+}
+
+// RH buttons
+document.querySelectorAll(".rh-option").forEach(btn => {
+  btn.addEventListener("click", () => {
+
+    // ✅ OCULTAR SOLO EL BOTÓN CLICKEADO
+    btn.style.display = "none";
+
+    const question = btn.dataset.question;
+    const answer = btn.dataset.answer;
+
+    userMessage(question);
+
+    setTimeout(() => {
+      botMessage(answer);
+    }, 600);
+  });
+});
+// Botón RH principal
+btnRh.addEventListener('click', () => {
+  menuScreen.style.display = 'none';
+  rhScreen.style.display = 'block';
+
+  botMessage("📌 Selecciona una opción de Recursos Humanos:");
+});
+backMenu.addEventListener('click', () => {
+  rhScreen.style.display = 'none';
+  menuScreen.style.display = 'block';
+
+
+
+  // ✅ LIMPIAR MENSAJES DEL CHAT
+  chat.innerHTML = '';
+});
+
+  const btnCom = document.getElementById('btn-comunicacion');
+  const comScreen = document.getElementById('com-screen');
+  const backMenuCom = document.getElementById('back-menu-com');
+
+  // Abrir Comunicación
+  btnCom.addEventListener('click', () => {
+    menuScreen.style.display = 'none';
+    comScreen.style.display = 'block';
+    botMessage("📢 Selecciona una opción de Comunicación:");
+  });
+
+  // Volver al menú desde Comunicación
+  backMenuCom.addEventListener('click', () => {
+    comScreen.style.display = 'none';
+    menuScreen.style.display = 'block';
+    chat.innerHTML = '';
+  });
+
+  // Opciones de Comunicación
+  
+document.querySelectorAll(".com-option").forEach(btn => {
+  btn.addEventListener("click", () => {
+
+    const question = btn.dataset.question;
+    const answer = btn.dataset.answer;
+
+    // Ocultar solo el botón presionado
+    btn.style.display = "none";
+    userMessage(question);
+
+    setTimeout(() => {
+      botMessage(answer);
+
+      // 📸 Imágenes solo para Eventos del mes
+      botImages([
+  { src: "img/evento1.jpg", caption:"🎉 5K Magna Runners" },
+  { src: "img/evento2.jpg", caption:"🎓 6K for Water" }
+]);
+
+    }, 600);
+  });
+});
+
+function botImages(images) {
+  let html = `
+    <div class="chat-row bot">
+      <img src="avatar.png" class="avatar-small">
+      <div class="bubble">
+        <div class="image-gallery">
+  `;
+
+  images.forEach(img => {
+    html += `
+     <div class="image-card"
+     onclick="openImage('${img.src}')">
+  <img src="${img.src}">
+        <p>${img.caption}</p>
+      </div>
+    `;
+  });
+
+  html += `
+        </div>
+      </div>
+    </div>
+  `;
+
+  chat.innerHTML += html;
+  scrollBottom();
+}
+
+function openImage(src) {
+  const overlay = document.getElementById("imageOverlay");
+  const img = document.getElementById("overlayImg");
+
+  img.src = src;
+  overlay.style.display = "flex";
+}
+
+// Cerrar imagen y volver al chat
+function closeImage() {
+  document.getElementById("imageOverlay").style.display = "none";
+}
+const btnDesarrollo = document.getElementById('btn-desarrollo');
+const desarrolloScreen = document.getElementById('desarrollo-screen');
+const backMenuDes = document.getElementById('back-menu-desarrollo');
+
+// Abrir Desarrollo y Capacitación
+btnDesarrollo.addEventListener('click', () => {
+  menuScreen.style.display = 'none';
+  desarrolloScreen.style.display = 'block';
+  botMessage("📚 Selecciona una opción de Desarrollo y Capacitación:");
+});
+
+// Volver al menú
+backMenuDes.addEventListener('click', () => {
+  desarrolloScreen.style.display = 'none';
+  menuScreen.style.display = 'block';
+  chat.innerHTML = '';
+});
+
+// Opciones Desarrollo y Capacitación
+document.querySelectorAll(".des-option").forEach(btn => {
+  btn.addEventListener("click", () => {
+
+    const question = btn.dataset.question;
+    const answer = btn.dataset.answer;
+
+    btn.style.display = "none";
+    userMessage(question);
+
+    setTimeout(() => {
+      botMessage(answer);
+    }, 600);
+  });
+});
+
+/* ===============================
+   RECLUTAMIENTO
+================================ */
+
+const btnReclutamiento = document.getElementById("btn-reclutamiento");
+const reclutamientoScreen = document.getElementById("reclutamiento-screen");
+const vacanteContent = document.getElementById("vacante-content");
+const backMenuReclu = document.getElementById("back-menu-reclutamiento");
+
+/* DATA DE VACANTES */
+const vacantes = [
+  {
+    titulo: "Técnico de Soldadura",
+    area: "Departamento de Mantenimiento",
+    tiempo: "Tiempo Completo",
+    imagen: "img/vacante1.png",
+    descripcion: `
+      <b>Descripción del puesto</b><br><br>
+      Únete a nuestro equipo de Estampados Magna.<br><br>
+      <b>Requisitos</b><br>
+      ✅ Experiencia mínima de 5 años<br>
+      ✅ Disponibilidad de horario
+    `
+  },
+  {
+    titulo: "Ingeniero en Robotica",
+    area: "Área de Ingeniería",
+    tiempo: "Tiempo Completo",
+    imagen: "img/vacante2.png",
+    descripcion: `
+      <b>Descripción del puesto</b><br><br>
+      Actividades de ingeniería y revisión de roboyts.<br><br>
+      <b>Requisitos</b><br>
+      ✅ Titulo de Ingeniero
+    `
+  }
+];
+
+/* Abrir Reclutamiento */
+btnReclutamiento.addEventListener("click", () => {
+  menuScreen.style.display = "none";
+  rhScreen.style.display = "none";
+  desarrolloScreen.style.display = "none";
+  comScreen.style.display = "none";
+
+  chat.innerHTML = "";
+
+  botMessage("🚀 Vacantes disponibles actualmente. ¡Aplica ahora!");
+  setTimeout(botVacantes, 400);
+});
+
+
+
+  vacantes.forEach((v, index) => {
+    reclutamientoScreen.innerHTML += `
+      <div class="vacante-card" onclick="verVacante(${index})">
+        <div class="vacante-title">${v.titulo}</div>
+        <div class="vacante-info">📍 ${v.area}</div>
+        <div class="vacante-info">⏰ ${v.tiempo}</div>
+        <div class="vacante-info">👉 Toca para ver más</div>
+      </div>
+    `;
+  });
+
+  document.getElementById("back-menu-reclutamiento")
+    .addEventListener("click", regresarMenu);
+
+/* Contactar */
+function contactarReclutamiento(puesto){
+  vacanteDetalle.style.display = "none";
+
+  botMessage(`
+    📌 <b>Equipo de Recursos Humanos</b><br>
+    👤 Reclutamiento y Selección<br>
+    ¡Contáctanos directamente!
+  `);
+
+  botMessage(`
+    <b>Jonathan García</b><br>
+    Reclutamiento – Estampados Magna
+    <br><br>
+    <a href="https://wa.me/+528123402253" target="_blanka href="mailto:reclutamiento@magnarreo Electrónico</a>
+  `);
+}
+
+/* Back */
+
+
+
+function botVacantes() {
+  let html = `
+    <div class="chat-row bot">
+      <img src="avatar.png" class="avatar-small">
+      <div class="bubble">
+        <div class="vacantes-container">
+  `;
+
+  vacantes.forEach((v, index) => {
+    html += `
+      <div class="vacante-card" data-index="${index}">
+        <img src="${v.imagen}" class="vacante-img">
+        <div class="vacante-body">
+          <div class="vacante-title">${v.titulo}</div>
+          <div class="vacante-meta">📍 ${v.area}</div>
+          <div class="vacante-meta">⏰ ${v.tiempo}</div>
+          <div class="vacante-more">👉 Toca para ver más</div>
+        </div>
+      </div>
+    `;
+  });
+
+  html += `
+        </div>
+      </div>
+    </div>
+  `;
+
+  // ✅ SOLO UNA VEZ
+  chat.innerHTML += html;
+  scrollBottom();
+
+  // ✅ ACTIVAR CLICKS
+  document.querySelectorAll(".vacante-card").forEach(card => {
+    card.addEventListener("click", () => {
+      verVacante(card.dataset.index);
+    });
+  });
+}
+
+function verVacante(index){
+  const v = vacantes[index];
+  const modal = document.getElementById("vacante-modal");
+
+  modal.style.display = "block";
+
+  vacanteContent.innerHTML = `
+    <img src="${v.imagen}" class="vacante-detalle-img">
+
+    <div class="vacante-titulo">${v.titulo}</div>
+
+    <div class="vacante-meta-detalle">
+      📍 ${v.area} &nbsp; | &nbsp; ⏰ ${v.tiempo}
+    </div>
+
+    <div class="vacante-info-box">
+      <b>Descripción del puesto:</b><br><br>
+      ${v.descripcion}
+    </div>
+
+    <div class="vacante-requisitos">
+      <b>Requisitos:</b><br>
+      ✓ Experiencia mínima de 5 años<br>
+      ✓ Disponibilidad de horario<br>
+      ✓ Carrera relacionada<br>
+      ✓ Compromiso y responsabilidad
+    </div>
+
+    <button class="btn-contactar" onclick="contactarReclutamiento('${v.titulo}')">
+      💬 Contactar Reclutamiento
+    </button>
+  `;
+}
+
+function cerrarVacante() {
+  document.getElementById("vacante-modal").style.display = "none";
+}
+</script>
+
+</body>
+</html>
